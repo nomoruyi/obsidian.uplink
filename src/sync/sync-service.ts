@@ -1,5 +1,11 @@
 import { App, moment, Notice, requestUrl, RequestUrlResponse, TFile } from "obsidian";
-import { headingMarker, relocateHeading, resolveRange, SYNC_TOKENS } from "../core";
+import {
+	headingMarker,
+	relocateHeading,
+	resolveRange,
+	SYNC_ALL_TOKEN,
+	SYNC_TOKENS,
+} from "../core";
 import { applyToSection, currentLines } from "../section-edit";
 import type { UplinkSettings } from "../settings";
 import { fetchTickets } from "./azure";
@@ -70,19 +76,31 @@ export class SyncService {
 		}
 	}
 
-	/** Every tickets / pull request list of the note. Resolves to false when one could not be refreshed. */
-	async refreshNote(file: TFile, manual: boolean): Promise<boolean> {
+	/**
+	 * Every tickets / pull request list of the note; with `syncLine`, only those
+	 * in the section of the %%sync%% heading on (or moved from) that line.
+	 * Resolves to false when one could not be refreshed.
+	 */
+	async refreshNote(file: TFile, manual: boolean, syncLine?: number): Promise<boolean> {
 		const lines = await this.lines(file, manual);
+		let within = { start: 0, end: lines.length };
+		if (syncLine !== undefined) {
+			const heading = relocateHeading(lines, syncLine, SYNC_ALL_TOKEN);
+			if (heading === null) return true;
+			within = resolveRange(lines, heading);
+		}
 		const resetToken = this.settings().markerToken;
 		const jobs: Promise<boolean>[] = [];
 		lines.forEach((line, index) => {
+			if (index < within.start || index >= within.end) return;
 			const kind = headingMarker(line, resetToken)?.kind;
 			if (kind === "tickets" || kind === "prs") {
 				jobs.push(this.refreshSection(file, index, kind, manual));
 			}
 		});
 		if (manual && jobs.length === 0) {
-			new Notice("Uplink: this note has no heading marked %%tickets%% or %%prs%%.");
+			const where = syncLine === undefined ? "note" : "section";
+			new Notice(`Uplink: no heading marked %%tickets%% or %%prs%% in this ${where}.`);
 		}
 		return (await Promise.all(jobs)).every((ok) => ok);
 	}

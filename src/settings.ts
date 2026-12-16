@@ -1,6 +1,6 @@
 import { App, PluginSettingTab, SecretComponent, Setting } from "obsidian";
 import type UplinkPlugin from "../main";
-import { SYNC_TOKENS } from "./core";
+import { SYNC_ALL_TOKEN, SYNC_TOKENS } from "./core";
 
 export interface UplinkSettings {
 	markerToken: string;
@@ -67,8 +67,8 @@ export class UplinkSettingTab extends PluginSettingTab {
 					.setValue(this.plugin.settings.markerToken)
 					.onChange(async (value) => {
 						const token = value.trim();
-						// "tickets" and "prs" mark the synced lists.
-						const taken = (Object.values(SYNC_TOKENS) as string[]).includes(token);
+						// "tickets", "prs" and "sync" are the markers of the synced lists.
+						const taken = [...Object.values(SYNC_TOKENS), SYNC_ALL_TOKEN].includes(token);
 						this.plugin.settings.markerToken = !token || taken ? "reset" : token;
 						await this.plugin.saveSettings();
 					}),

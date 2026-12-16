@@ -16,6 +16,7 @@ Add an invisible comment marker to a heading line:
 | `%%reset%%` | Unticks every checkbox in the section, subsections included. The token is configurable. |
 | `%%tickets%%` | Fills the section with your tickets from Azure DevOps. |
 | `%%prs%%` | Fills the section with your pull requests from GitHub. |
+| `%%sync%%` | Refreshes every `%%tickets%%` and `%%prs%%` list inside the section, for example on the heading above both. |
 
 A marker is hidden in reading mode, and in Live Preview until the cursor enters the line, like the `#` of the heading. The button sits at the right end of the heading.
 
@@ -64,7 +65,8 @@ Lines are sorted the way the work moves: tickets by board column, pull requests 
 
 ### Refreshing
 
-- The button on the heading refreshes that list.
+- The button on a `%%tickets%%` or `%%prs%%` heading refreshes that list.
+- The button on a `%%sync%%` heading refreshes all lists in its section at once.
 - The command **Sync tickets and pull requests in this note** refreshes every list of the note.
 - The current note refreshes on its own when you open it, at most every 30 minutes. "Current" means: the note's name is today's date in the *note name format* setting. When that refresh fails (offline, for example) it stays silent and tries again the next time you open the note.
 
@@ -82,6 +84,7 @@ When an item appears in a note for the first time, the plugin looks at the previ
 4. Put the markers into your note or template:
 
 ```markdown
+# Development %%sync%%
 #### Tickets %%tickets%%
 
 #### PR’s %%prs%%

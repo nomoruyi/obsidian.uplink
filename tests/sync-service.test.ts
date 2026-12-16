@@ -74,6 +74,22 @@ describe("SyncService", () => {
 		expect(state.disk).toBe(`# Development\n#### PR’s %%prs%%\n${LINE}\n\n# Notes`);
 	});
 
+	it("refreshes only the lists inside the section of a %%sync%% heading", async () => {
+		const other = "# Elsewhere\n#### PR’s %%prs%%\n";
+		const { file, state, service } = setup(`intro\n# Development %%sync%%\n#### PR’s %%prs%%\n\n${other}`);
+		// the heading moved down one line since the button was drawn
+		expect(await service.refreshNote(file, true, 0)).toBe(true);
+		expect(state.disk).toBe(`intro\n# Development %%sync%%\n#### PR’s %%prs%%\n${LINE}\n\n${other}`);
+		expect(requests).toBe(1);
+	});
+
+	it("says so when a %%sync%% section has no list", async () => {
+		const { file, service } = setup("# Development %%sync%%\ntext\n# Elsewhere\n#### PR’s %%prs%%\n");
+		await service.refreshNote(file, true, 0);
+		expect(requests).toBe(0);
+		expect(notices).toEqual(["Uplink: no heading marked %%tickets%% or %%prs%% in this section."]);
+	});
+
 	it("reads the file on an automatic refresh: the editor may still show the note opened before", async () => {
 		let loaded = false;
 		const { file, state, service } = setup(NOTE, () => (loaded ? NOTE : "# Some other note"));

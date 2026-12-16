@@ -12,6 +12,7 @@ const BUTTONS: Record<MarkerKind, { icon: string; label: string }> = {
 	reset: { icon: "rotate-ccw", label: "Reset checkboxes in this section" },
 	tickets: { icon: "refresh-cw", label: "Refresh tickets" },
 	prs: { icon: "refresh-cw", label: "Refresh pull requests" },
+	sync: { icon: "refresh-cw", label: "Refresh tickets and pull requests in this section" },
 };
 
 export function createRefreshButton(

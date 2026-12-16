@@ -86,10 +86,13 @@ export function relocateHeading(
 	return best;
 }
 
-export type MarkerKind = "reset" | "tickets" | "prs";
+export type MarkerKind = "reset" | "tickets" | "prs" | "sync";
 
 /** Fixed marker tokens of the two synced lists. */
 export const SYNC_TOKENS = { tickets: "tickets", prs: "prs" } as const;
+
+/** Marker of a heading whose button refreshes every synced list in its section. */
+export const SYNC_ALL_TOKEN = "sync";
 
 export function headingMarker(
 	line: string,
@@ -98,6 +101,7 @@ export function headingMarker(
 	const candidates: [MarkerKind, string][] = [
 		["tickets", SYNC_TOKENS.tickets],
 		["prs", SYNC_TOKENS.prs],
+		["sync", SYNC_ALL_TOKEN],
 		["reset", resetToken],
 	];
 	for (const [kind, token] of candidates) {

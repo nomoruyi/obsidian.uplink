@@ -26,9 +26,11 @@ export default class UplinkPlugin extends Plugin {
 				return;
 			}
 			button.addClass("is-busy");
-			void sync
-				.refreshSection(file, line, kind, true)
-				.finally(() => button.removeClass("is-busy"));
+			const done =
+				kind === "sync"
+					? sync.refreshNote(file, true, line)
+					: sync.refreshSection(file, line, kind, true);
+			void done.finally(() => button.removeClass("is-busy"));
 		};
 
 		this.registerEditorExtension(

@@ -161,6 +161,10 @@ describe("headingMarker", () => {
 		expect(headingMarker("#### PR’s %% prs %%", "reset")).toEqual({ kind: "prs", token: "prs" });
 	});
 
+	it("recognises the marker that refreshes every list in its section", () => {
+		expect(headingMarker("# Development %%sync%%", "reset")).toEqual({ kind: "sync", token: "sync" });
+	});
+
 	it("uses the configured reset token", () => {
 		expect(headingMarker("## Daily %%wipe%%", "wipe")?.kind).toBe("reset");
 		expect(headingMarker("## Daily %%reset%%", "wipe")).toBeNull();
