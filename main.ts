@@ -1,24 +1,43 @@
 import { Editor, MarkdownFileInfo, MarkdownView, Menu, Plugin } from "obsidian";
 import {
 	DEFAULT_SETTINGS,
-	SectionRefreshSettings,
-	SectionRefreshSettingTab,
+	UplinkSettings,
+	UplinkSettingTab,
 } from "./src/settings";
 import { livePreviewExtension } from "./src/livepreview";
 import { readingModeProcessor } from "./src/reading";
-import { resetSection } from "./src/reset-service";
-import { addMarker, headingLevel, isResetHeading, removeMarker } from "./src/core";
+import { resetSection } from "./src/section-edit";
+import { SectionAction } from "./src/button";
+import { SyncService } from "./src/sync/sync-service";
+import { addMarker, headingLevel, isMarkedHeading, removeMarker } from "./src/core";
 
-export default class SectionRefreshPlugin extends Plugin {
-	settings: SectionRefreshSettings = DEFAULT_SETTINGS;
+export default class UplinkPlugin extends Plugin {
+	settings: UplinkSettings = DEFAULT_SETTINGS;
 
 	async onload() {
 		await this.loadSettings();
 		const getToken = () => this.settings.markerToken;
 
-		this.registerEditorExtension(livePreviewExtension(this.app, getToken));
-		this.registerMarkdownPostProcessor(readingModeProcessor(this.app, getToken));
-		this.addSettingTab(new SectionRefreshSettingTab(this.app, this));
+		const sync = new SyncService(this.app, () => this.settings);
+
+		const onAction: SectionAction = (kind, file, line, button) => {
+			if (kind === "reset") {
+				void resetSection(this.app, file, line, getToken());
+				return;
+			}
+			button.addClass("is-busy");
+			void sync
+				.refreshSection(file, line, kind, true)
+				.finally(() => button.removeClass("is-busy"));
+		};
+
+		this.registerEditorExtension(
+			livePreviewExtension(this.app, getToken, onAction),
+		);
+		this.registerMarkdownPostProcessor(
+			readingModeProcessor(this.app, getToken, onAction),
+		);
+		this.addSettingTab(new UplinkSettingTab(this.app, this));
 
 		this.addCommand({
 			id: "reset-section-under-cursor",
@@ -40,12 +59,30 @@ export default class SectionRefreshPlugin extends Plugin {
 				const line = editor.getLine(cursor.line);
 				if (headingLevel(line) === null) return;
 				const token = getToken();
-				const updated = isResetHeading(line, token)
+				const updated = isMarkedHeading(line, token)
 					? removeMarker(line, token)
 					: addMarker(line, token);
 				editor.setLine(cursor.line, updated);
 			},
 		});
+
+		this.addCommand({
+			id: "sync-note",
+			name: "Sync tickets and pull requests in this note",
+			checkCallback: (checking: boolean) => {
+				const file = this.app.workspace.getActiveFile();
+				if (!file || file.extension !== "md") return false;
+				if (!checking) void sync.refreshNote(file, true);
+				return true;
+			},
+		});
+
+		this.registerEvent(
+			this.app.workspace.on("file-open", (file) => void sync.maybeAutoRefresh(file)),
+		);
+		this.app.workspace.onLayoutReady(
+			() => void sync.maybeAutoRefresh(this.app.workspace.getActiveFile()),
+		);
 
 		this.registerEvent(
 			this.app.workspace.on("editor-menu", (menu: Menu, editor: Editor) => {
@@ -53,7 +90,7 @@ export default class SectionRefreshPlugin extends Plugin {
 				const line = editor.getLine(cursor.line);
 				if (headingLevel(line) === null) return;
 				const token = getToken();
-				const marked = isResetHeading(line, token);
+				const marked = isMarkedHeading(line, token);
 				menu.addItem((item) =>
 					item
 						.setTitle(

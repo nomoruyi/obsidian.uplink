@@ -20,7 +20,7 @@ export function markerRegex(token: string): RegExp {
 	return new RegExp(`%%\\s*${escaped}\\s*%%`);
 }
 
-export function isResetHeading(line: string, token: string): boolean {
+export function isMarkedHeading(line: string, token: string): boolean {
 	return headingLevel(line) !== null && markerRegex(token).test(line);
 }
 
@@ -53,7 +53,7 @@ export function resetCheckboxes(lines: string[], range: SectionRange): string[] 
 }
 
 export function addMarker(line: string, token: string): string {
-	if (headingLevel(line) === null || isResetHeading(line, token)) {
+	if (headingLevel(line) === null || isMarkedHeading(line, token)) {
 		return line;
 	}
 	return `${line.replace(/\s+$/, "")} %%${token}%%`;
@@ -69,13 +69,13 @@ export function relocateHeading(
 	hint: number,
 	token: string,
 ): number | null {
-	if (hint >= 0 && hint < lines.length && isResetHeading(lines[hint], token)) {
+	if (hint >= 0 && hint < lines.length && isMarkedHeading(lines[hint], token)) {
 		return hint;
 	}
 	let best: number | null = null;
 	let bestDist = Infinity;
 	for (let i = 0; i < lines.length; i++) {
-		if (isResetHeading(lines[i], token)) {
+		if (isMarkedHeading(lines[i], token)) {
 			const dist = Math.abs(i - hint);
 			if (dist < bestDist) {
 				bestDist = dist;
@@ -84,4 +84,84 @@ export function relocateHeading(
 		}
 	}
 	return best;
+}
+
+export type MarkerKind = "reset" | "tickets" | "prs";
+
+/** Fixed marker tokens of the two synced lists. */
+export const SYNC_TOKENS = { tickets: "tickets", prs: "prs" } as const;
+
+export function headingMarker(
+	line: string,
+	resetToken: string,
+): { kind: MarkerKind; token: string } | null {
+	const candidates: [MarkerKind, string][] = [
+		["tickets", SYNC_TOKENS.tickets],
+		["prs", SYNC_TOKENS.prs],
+		["reset", resetToken],
+	];
+	for (const [kind, token] of candidates) {
+		if (isMarkedHeading(line, token)) return { kind, token };
+	}
+	return null;
+}
+
+export interface LineChange {
+	from: { line: number; ch: number };
+	to: { line: number; ch: number };
+	text: string;
+}
+
+/**
+ * Editor changes that turn the section body into `newBody`. Same length:
+ * only the differing lines (keeps the cursor where it is). Different length:
+ * one change from the end of the heading line to the end of the body.
+ */
+export function sectionChanges(
+	lines: string[],
+	range: SectionRange,
+	newBody: string[],
+): LineChange[] {
+	const body = lines.slice(range.start, range.end);
+	if (body.length === newBody.length) {
+		const changes: LineChange[] = [];
+		for (let i = 0; i < body.length; i++) {
+			if (body[i] !== newBody[i]) {
+				const line = range.start + i;
+				changes.push({
+					from: { line, ch: 0 },
+					to: { line, ch: body[i].length },
+					text: newBody[i],
+				});
+			}
+		}
+		return changes;
+	}
+	// Lines were added or removed: replace only what lies between the first and
+	// the last difference, so a cursor elsewhere in the section stays where it is.
+	// ponytail: one change for that span; a line diff if cursors inside it matter.
+	const shorter = Math.min(body.length, newBody.length);
+	let same = 0;
+	while (same < shorter && body[same] === newBody[same]) same++;
+	let tail = 0;
+	while (
+		tail < shorter - same &&
+		body[body.length - 1 - tail] === newBody[newBody.length - 1 - tail]
+	) {
+		tail++;
+	}
+	// Anchored at the end of the line above (the heading when the section has no
+	// body), so inserting and removing whole lines is the same kind of change.
+	const anchor = range.start + same - 1;
+	const last = range.end - tail - 1;
+	return [
+		{
+			from: { line: anchor, ch: lines[anchor].length },
+			to: { line: last, ch: lines[last].length },
+			text: newBody
+				.slice(same, newBody.length - tail)
+				.map((l) => "\n" + l)
+				.join(""),
+		},
+	];
 }
