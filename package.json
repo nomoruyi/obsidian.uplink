@@ -1,29 +1,29 @@
 {
-	"name": "uplink",
-	"version": "0.1.0",
-	"description": "Refresh buttons on headings: reset a checklist, or pull your tickets and pull requests into a list.",
-	"main": "main.js",
-	"scripts": {
-		"dev": "node esbuild.config.mjs",
-		"build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
-		"version": "node version-bump.mjs",
-		"test": "vitest run",
-		"test:watch": "vitest"
-	},
-	"keywords": [
-		"obsidian",
-		"obsidian-plugin",
-		"obsidian-md"
-	],
-	"author": "nomoruyi",
-	"license": "MIT",
-	"devDependencies": {
-		"@types/node": "^22",
-		"builtin-modules": "^3.3.0",
-		"esbuild": "^0.20.0",
-		"obsidian": "latest",
-		"tslib": "^2.6.0",
-		"typescript": "^5.4.0",
-		"vitest": "^1.6.0"
-	}
+  "name": "uplink",
+  "version": "1.0.0",
+  "description": "Refresh buttons on headings: reset a checklist, or pull your tickets and pull requests into a list.",
+  "main": "main.js",
+  "scripts": {
+    "dev": "node esbuild.config.mjs",
+    "build": "tsc -noEmit -skipLibCheck && node esbuild.config.mjs production",
+    "version": "node version-bump.mjs",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "keywords": [
+    "obsidian",
+    "obsidian-plugin",
+    "obsidian-md"
+  ],
+  "author": "nomoruyi",
+  "license": "MIT",
+  "devDependencies": {
+    "@types/node": "^22",
+    "builtin-modules": "^3.3.0",
+    "esbuild": "^0.20.0",
+    "obsidian": "latest",
+    "tslib": "^2.6.0",
+    "typescript": "^5.4.0",
+    "vitest": "^1.6.0"
+  }
 }
