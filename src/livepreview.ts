@@ -8,28 +8,28 @@ import {
 	ViewUpdate,
 	WidgetType,
 } from "@codemirror/view";
-import { isResetHeading, markerRegex } from "./core";
-import { resetSection } from "./reset-service";
-import { createRefreshButton } from "./button";
+import { headingMarker, MarkerKind, markerRegex } from "./core";
+import { createRefreshButton, SectionAction } from "./button";
 
 class RefreshWidget extends WidgetType {
 	constructor(
 		private readonly app: App,
 		private readonly line: number,
-		private readonly token: string,
+		private readonly kind: MarkerKind,
+		private readonly onAction: SectionAction,
 	) {
 		super();
 	}
 
 	eq(other: RefreshWidget): boolean {
-		return other.line === this.line && other.token === this.token;
+		return other.line === this.line && other.kind === this.kind;
 	}
 
 	toDOM(): HTMLElement {
-		return createRefreshButton(() => {
+		return createRefreshButton(this.kind, (btn) => {
 			const view = this.app.workspace.getActiveViewOfType(MarkdownView);
 			const file = view?.file;
-			if (file) void resetSection(this.app, file, this.line, this.token);
+			if (file) this.onAction(this.kind, file, this.line, btn);
 		});
 	}
 
@@ -41,6 +41,7 @@ class RefreshWidget extends WidgetType {
 export function livePreviewExtension(
 	app: App,
 	getToken: () => string,
+	onAction: SectionAction,
 ): Extension {
 	return ViewPlugin.fromClass(
 		class {
@@ -64,10 +65,11 @@ export function livePreviewExtension(
 					let pos = from;
 					while (pos <= to) {
 						const line = view.state.doc.lineAt(pos);
-						if (isResetHeading(line.text, token)) {
+						const marker = headingMarker(line.text, token);
+						if (marker) {
 							const cursorOnLine = sel.from <= line.to && sel.to >= line.from;
 							if (!cursorOnLine) {
-								const match = markerRegex(token).exec(line.text);
+								const match = markerRegex(marker.token).exec(line.text);
 								if (match) {
 									const hasLeadingSpace = match.index > 0 &&
 										line.text[match.index - 1] === " ";
@@ -84,7 +86,7 @@ export function livePreviewExtension(
 								line.to,
 								line.to,
 								Decoration.widget({
-									widget: new RefreshWidget(app, line.number - 1, token),
+									widget: new RefreshWidget(app, line.number - 1, marker.kind, onAction),
 									side: 1,
 								}),
 							);

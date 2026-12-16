@@ -1,4 +1,4 @@
-.section-refresh-button {
+.uplink-button {
 	display: inline-flex;
 	align-items: center;
 	/* Theme-agnostic: borrow the theme's spacing, palette and icon scale. */
@@ -10,17 +10,29 @@
 	vertical-align: middle;
 }
 
-.section-refresh-button:hover {
+.uplink-button:hover {
 	color: var(--text-accent);
 	opacity: 1;
 }
 
 /* Push the reading-mode button to the far right of the heading. */
-h1 .section-refresh-button,
-h2 .section-refresh-button,
-h3 .section-refresh-button,
-h4 .section-refresh-button,
-h5 .section-refresh-button,
-h6 .section-refresh-button {
+h1 .uplink-button,
+h2 .uplink-button,
+h3 .uplink-button,
+h4 .uplink-button,
+h5 .uplink-button,
+h6 .uplink-button {
 	float: right;
+}
+
+/* A list is being refreshed. */
+.uplink-button.is-busy {
+	pointer-events: none;
+	animation: uplink-spin 1s linear infinite;
+}
+
+@keyframes uplink-spin {
+	to {
+		transform: rotate(360deg);
+	}
 }

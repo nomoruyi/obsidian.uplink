@@ -1,7 +1,7 @@
 {
-	"name": "section-refresh",
+	"name": "uplink",
 	"version": "0.1.0",
-	"description": "A one-click refresh button on opt-in headings that resets every checkbox in that section.",
+	"description": "Refresh buttons on headings: reset a checklist, or pull your tickets and pull requests into a list.",
 	"main": "main.js",
 	"scripts": {
 		"dev": "node esbuild.config.mjs",

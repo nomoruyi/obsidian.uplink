@@ -2,12 +2,14 @@ import { describe, it, expect } from "vitest";
 import {
 	addMarker,
 	headingLevel,
-	isResetHeading,
+	headingMarker,
+	isMarkedHeading,
 	relocateHeading,
 	removeMarker,
 	resetCheckboxLine,
 	resetCheckboxes,
 	resolveRange,
+	sectionChanges,
 } from "../src/core";
 
 describe("headingLevel", () => {
@@ -25,23 +27,23 @@ describe("headingLevel", () => {
 	});
 });
 
-describe("isResetHeading", () => {
+describe("isMarkedHeading", () => {
 	it("is true for a heading carrying the marker", () => {
-		expect(isResetHeading("# Daily %%reset%%", "reset")).toBe(true);
-		expect(isResetHeading("### Start-Up %% reset %%", "reset")).toBe(true);
+		expect(isMarkedHeading("# Daily %%reset%%", "reset")).toBe(true);
+		expect(isMarkedHeading("### Start-Up %% reset %%", "reset")).toBe(true);
 	});
 
 	it("is false for a heading without the marker", () => {
-		expect(isResetHeading("# Daily", "reset")).toBe(false);
+		expect(isMarkedHeading("# Daily", "reset")).toBe(false);
 	});
 
 	it("is false when the marker is on a non-heading line", () => {
-		expect(isResetHeading("- [ ] %%reset%%", "reset")).toBe(false);
+		expect(isMarkedHeading("- [ ] %%reset%%", "reset")).toBe(false);
 	});
 
 	it("respects a custom token", () => {
-		expect(isResetHeading("# X %%clear%%", "clear")).toBe(true);
-		expect(isResetHeading("# X %%clear%%", "reset")).toBe(false);
+		expect(isMarkedHeading("# X %%clear%%", "clear")).toBe(true);
+		expect(isMarkedHeading("# X %%clear%%", "reset")).toBe(false);
 	});
 });
 
@@ -149,5 +151,74 @@ describe("relocateHeading", () => {
 
 	it("returns null when there is no reset heading", () => {
 		expect(relocateHeading(["# A", "b"], 0, "reset")).toBeNull();
+	});
+});
+
+describe("headingMarker", () => {
+	it("recognises the three kinds", () => {
+		expect(headingMarker("## Daily %%reset%%", "reset")).toEqual({ kind: "reset", token: "reset" });
+		expect(headingMarker("#### Tickets %%tickets%%", "reset")).toEqual({ kind: "tickets", token: "tickets" });
+		expect(headingMarker("#### PR’s %% prs %%", "reset")).toEqual({ kind: "prs", token: "prs" });
+	});
+
+	it("uses the configured reset token", () => {
+		expect(headingMarker("## Daily %%wipe%%", "wipe")?.kind).toBe("reset");
+		expect(headingMarker("## Daily %%reset%%", "wipe")).toBeNull();
+	});
+
+	it("is null for unmarked headings and non-headings", () => {
+		expect(headingMarker("## Daily", "reset")).toBeNull();
+		expect(headingMarker("- [ ] %%tickets%%", "reset")).toBeNull();
+	});
+});
+
+describe("sectionChanges", () => {
+	const lines = ["# A %%tickets%%", "- [x] one", "- [x] two", "# B"];
+	const range = { heading: 0, start: 1, end: 3 };
+
+	it("is empty when the body is unchanged", () => {
+		expect(sectionChanges(lines, range, ["- [x] one", "- [x] two"])).toEqual([]);
+	});
+
+	it("changes only differing lines when the length is equal", () => {
+		expect(sectionChanges(lines, range, ["- [x] one", "- [ ] two"])).toEqual([
+			{ from: { line: 2, ch: 0 }, to: { line: 2, ch: 9 }, text: "- [ ] two" },
+		]);
+	});
+
+	it("replaces the whole body in one change when the length differs", () => {
+		expect(sectionChanges(lines, range, ["- a", "- b", "- c"])).toEqual([
+			{ from: { line: 0, ch: 15 }, to: { line: 2, ch: 9 }, text: "\n- a\n- b\n- c" },
+		]);
+	});
+
+	it("touches only the lines between the first and the last difference", () => {
+		// insert: nothing but the new line, anchored at the end of the line above
+		expect(sectionChanges(lines, range, ["- [x] one", "- new", "- [x] two"])).toEqual([
+			{ from: { line: 1, ch: 9 }, to: { line: 1, ch: 9 }, text: "\n- new" },
+		]);
+		expect(sectionChanges(lines, range, ["- new", "- [x] one", "- [x] two"])).toEqual([
+			{ from: { line: 0, ch: 15 }, to: { line: 0, ch: 15 }, text: "\n- new" },
+		]);
+		// remove: only that line
+		expect(sectionChanges(lines, range, ["- [x] one"])).toEqual([
+			{ from: { line: 1, ch: 9 }, to: { line: 2, ch: 9 }, text: "" },
+		]);
+		// replace one line by two, the rest stays
+		expect(sectionChanges(lines, range, ["- a", "- b", "- [x] two"])).toEqual([
+			{ from: { line: 0, ch: 15 }, to: { line: 1, ch: 9 }, text: "\n- a\n- b" },
+		]);
+	});
+
+	it("inserts below a heading that has no body (heading is the last line)", () => {
+		expect(
+			sectionChanges(["# A %%tickets%%"], { heading: 0, start: 1, end: 1 }, ["- a"]),
+		).toEqual([{ from: { line: 0, ch: 15 }, to: { line: 0, ch: 15 }, text: "\n- a" }]);
+	});
+
+	it("removes the body when the new body is empty", () => {
+		expect(sectionChanges(lines, range, [])).toEqual([
+			{ from: { line: 0, ch: 15 }, to: { line: 2, ch: 9 }, text: "" },
+		]);
 	});
 });
