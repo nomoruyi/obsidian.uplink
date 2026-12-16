@@ -58,7 +58,7 @@ Lines are sorted the way the work moves: tickets by board column, pull requests 
 - The line of a ticket or pull request belongs to the plugin, checkbox included: it is rewritten on every refresh. A line counts as such when its first link points to a work item of the configured organisation, or to a pull request of a configured repository. A line with any other link is yours.
 - Everything indented under such a line is yours and stays exactly as it is. It moves with its line.
 - Your own lines in the section stay, below the synced ones.
-- The list ends at the first sub-heading inside the section. Everything from there on is left untouched.
+- The list ends at the first sub-heading or horizontal rule (`---`) inside the section. Everything from there on is left untouched.
 - No line with content is ever deleted. Only empty list items (a `- [ ] ` placeholder from a template) and blank lines between list items are removed. A finished item is ticked and stays in this note; next period's note starts without it.
 - When nothing changed, the note is not written.
 

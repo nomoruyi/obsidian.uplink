@@ -145,6 +145,20 @@ describe("mergeSection", () => {
 		expect(knownKeys([L(a), ...rest], "tickets")).toEqual(["ticket:1"]);
 	});
 
+	it("ends the list at a horizontal rule: the list is filled above it", () => {
+		const a = t(1, "planned", 3);
+		// the weekly template: heading, blank line, rule, next heading
+		expect(mergeSection(["", "---"], [a], "tickets", opts)).toEqual([L(a), "", "---"]);
+		expect(mergeSection(["- [ ] ", "", "***"], [a], "tickets", opts)).toEqual([L(a), "", "***"]);
+		expect(mergeSection([L(a), "\t- [ ] child", "", "- - -", "- below"], [a], "tickets", opts)).toEqual([
+			L(a),
+			"\t- [ ] child",
+			"",
+			"- - -",
+			"- below",
+		]);
+	});
+
 	it("puts carried lines under a new block only", () => {
 		const a = t(1, "planned", 3);
 		const b = t(2, "planned", 3);

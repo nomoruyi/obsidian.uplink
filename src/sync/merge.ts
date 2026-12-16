@@ -12,6 +12,8 @@ export interface MergeOptions {
 
 const TOP_ITEM = /^(?:[-*+]|\d+\.)(?:\s|$)/;
 const EMPTY_ITEM = /^[-*+]\s*(?:\[.\])?\s*$/;
+/** A horizontal rule: ---, ***, ___, also spaced out. */
+const RULE = /^ {0,3}([-*_])(?:[ \t]*\1){2,}[ \t]*$/;
 const OPEN_CHILD = /^\s+[-*+]\s+\[ \]\s/;
 
 const isBlank = (line: string) => line.trim() === "";
@@ -23,14 +25,14 @@ interface Parsed {
 	preamble: string[];
 	/** A top-level list item with everything up to the next one. */
 	blocks: string[][];
-	/** Blank lines at the end of the list, and everything from the first sub-heading on. */
+	/** Blank lines at the end of the list, and everything from the first sub-heading or horizontal rule on. */
 	tail: string[];
 }
 
 function parse(body: string[]): Parsed {
-	// The list ends where a sub-heading starts; what is below belongs to that heading.
-	const heading = body.findIndex((line) => headingLevel(line) !== null);
-	let end = heading < 0 ? body.length : heading;
+	// The list ends at a sub-heading or a horizontal rule; what is below is not the list's.
+	const stop = body.findIndex((line) => headingLevel(line) !== null || RULE.test(line));
+	let end = stop < 0 ? body.length : stop;
 	while (end > 0 && isBlank(body[end - 1])) end--;
 	const preamble: string[] = [];
 	const blocks: string[][] = [];
