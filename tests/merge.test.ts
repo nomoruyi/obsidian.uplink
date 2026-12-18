@@ -174,8 +174,8 @@ describe("mergeSection", () => {
 	});
 
 	it("orders pull requests by their pipeline", () => {
-		const items = [p(5, "merged", { done: true, listed: false }), p(4, "waiting"), p(3, "review"), p(2, "test")];
-		const body = [L(p(5, "waiting"))];
+		const items = [p(5, "merged", { done: true, listed: false }), p(4, "ready"), p(3, "review"), p(2, "test")];
+		const body = [L(p(5, "ready"))];
 		expect(mergeSection(body, items, "prs", opts)).toEqual([L(items[3]), L(items[2]), L(items[1]), L(items[0])]);
 	});
 });

@@ -34,7 +34,7 @@ For `%%reset%%` you can also right-click a heading (or use the command) to add o
 #### PR’s %%prs%%
 - [ ] #test [PR 38](https://github.com/acme/shop/pull/38) · feat(cart): save cart between visits ❌
 - [ ] #review [PR 32](https://github.com/acme/shop/pull/32) · fix(search): brand filter · octocat ✅
-- [ ] #waiting [PR 29](https://github.com/acme/shop/pull/29) · fix(cart): discount in total ⏳ · 8d
+- [ ] #ready [PR 29](https://github.com/acme/shop/pull/29) · fix(cart): discount in total ⏳ · 8d
 - [x] #merged [PR 15](https://github.com/acme/shop/pull/15) · chore: update dependencies
 ```
 
@@ -46,7 +46,7 @@ For `%%reset%%` you can also right-click a heading (or use the command) to add o
 |-----|---------|
 | `#test` | Your draft. |
 | `#review` | Someone else's ready pull request that asks for your review, directly or through a team. Shows the author. |
-| `#waiting` | Your ready pull request, waiting for others. |
+| `#ready` | Your ready pull request, waiting for others. |
 | `#reviewed` | Ticked. Still open, no longer asks for your review. |
 | `#merged`, `#closed` | Ticked. |
 

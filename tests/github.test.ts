@@ -82,7 +82,7 @@ describe("fetchPullRequests", () => {
 		]);
 		expect(items.map((i) => [i.key, i.tag, i.rank, i.done, i.listed, i.author, i.ci])).toEqual([
 			["pr:acme/shop#38", "test", 0, false, true, undefined, "failure"],
-			["pr:acme/shop#29", "waiting", 2, false, true, undefined, "success"],
+			["pr:acme/shop#29", "ready", 2, false, true, undefined, "success"],
 			["pr:acme/shop#32", "review", 1, false, true, "octocat", "pending"],
 			["pr:acme/shop#15", "merged", 4, true, false, undefined, undefined],
 			["pr:acme/shop#16", "closed", 5, true, false, "octocat", undefined],

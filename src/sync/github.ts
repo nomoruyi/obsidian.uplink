@@ -119,10 +119,10 @@ export async function fetchPullRequests(
 		let tag: (typeof PR_TAGS)[number];
 		if (pr.state === "MERGED") tag = "merged";
 		else if (pr.state === "CLOSED") tag = "closed";
-		else if (own) tag = pr.isDraft ? "test" : "waiting";
+		else if (own) tag = pr.isDraft ? "test" : "ready";
 		else if (source === "asked") tag = "review";
 		else tag = "reviewed"; // still open, no longer asking for his review
-		const open = tag === "test" || tag === "waiting" || tag === "review";
+		const open = tag === "test" || tag === "ready" || tag === "review";
 		const ci = CI[pr.commits?.nodes?.[0]?.commit?.statusCheckRollup?.state ?? ""];
 		items.set(key, {
 			key,

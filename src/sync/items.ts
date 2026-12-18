@@ -25,7 +25,7 @@ export interface SyncItem {
 }
 
 /** Pull request tags in pipeline order. */
-export const PR_TAGS = ["test", "review", "waiting", "reviewed", "merged", "closed"] as const;
+export const PR_TAGS = ["test", "review", "ready", "reviewed", "merged", "closed"] as const;
 
 const DAY = 86_400_000;
 const CI_ICON: Record<Ci, string> = { success: "✅", failure: "❌", pending: "⏳" };
