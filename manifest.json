@@ -1,7 +1,7 @@
 {
   "id": "uplink",
   "name": "Uplink",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "minAppVersion": "1.11.4",
   "description": "Refresh buttons on headings: reset a checklist, or pull your tickets and pull requests into a list.",
   "author": "nomoruyi",
